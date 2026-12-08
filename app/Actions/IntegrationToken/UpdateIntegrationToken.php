@@ -70,7 +70,11 @@ class UpdateIntegrationToken
             }
         }
 
-        $storedMetadata = $integrationToken->metadata ?? [];
+        // What the provider reported about the token (Resync: what it reads, its expiry) is not a user setting:
+        // it is kept as is, or replaced when the token is checked again.
+        $metadata = IntegrationToken::userMetadata($provider, $metadata);
+        $reportedMetadata = array_diff_key($integrationToken->metadata ?? [], IntegrationToken::userMetadata($provider, $integrationToken->metadata ?? []));
+        $storedMetadata = IntegrationToken::userMetadata($provider, $integrationToken->metadata ?? []);
         $changedConnectionFields = $this->changedConnectionFields($provider, $storedMetadata, $metadata);
         if ($changedConnectionFields !== [] && $newToken === null) {
             throw ValidationException::withMessages(['token' => $this->reenterSecretMessage($provider)]);
@@ -78,10 +82,10 @@ class UpdateIntegrationToken
         $capabilitiesChanged = collect($capabilities)->sort()->values()->all()
             !== collect($integrationToken->capabilities)->sort()->values()->all();
 
-        if (($newToken !== null || $capabilitiesChanged || $metadata != $storedMetadata)
-            && ! $this->validator->validate($provider, $newToken ?? $integrationToken->token, $capabilities, $metadata)) {
-            throw new RuntimeException($this->validator->errorMessage($provider));
+        if ($newToken !== null || $capabilitiesChanged || $metadata != $storedMetadata) {
+            $reportedMetadata = $this->validator->check($provider, $newToken ?? $integrationToken->token, $capabilities, $metadata);
         }
+        $metadata += $reportedMetadata;
 
         $updates = ['name' => $name, 'capabilities' => $capabilities, 'metadata' => $metadata ?: null];
         if ($newToken !== null) {

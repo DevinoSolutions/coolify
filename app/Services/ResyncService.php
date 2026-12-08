@@ -84,10 +84,29 @@ class ResyncService
         return self::mountFor($project).'/'.self::pathFor($environment, $entry);
     }
 
-    /** The same token check as HashiCorp Vault: `auth/token/lookup-self` inside the organisation's namespace. */
+    /**
+     * The token checked as a Resync server token (`auth/token/lookup-self` inside the organisation's namespace):
+     * exactly one server policy and an expiry. On save and on every deployment.
+     *
+     * @throws RemoteSecretException when the engine refuses the token or it is not a server token
+     */
+    public function serverToken(): ResyncServerToken
+    {
+        $lookup = $this->call(fn () => $this->vault->lookupSelf(), self::namespaceFor($this->organization));
+
+        return ResyncServerToken::fromLookup($lookup);
+    }
+
+    /** True for a Resync server token that the engine accepts; see serverToken() for the reason of a refusal. */
     public function validate(): bool
     {
-        return $this->vault->validate();
+        try {
+            $this->serverToken();
+
+            return true;
+        } catch (RemoteSecretException) {
+            return false;
+        }
     }
 
     /**

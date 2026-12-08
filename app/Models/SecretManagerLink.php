@@ -93,18 +93,39 @@ class SecretManagerLink extends BaseModel
                 (string) data_get($settings, 'mount', 'secret'),
                 (string) data_get($settings, 'path'),
             ),
-            'resync' => (new ResyncService(
-                (string) data_get($metadata, 'base_url', ResyncService::DEFAULT_ENGINE_URL),
-                $token->token,
-                (string) data_get($metadata, 'organization'),
-                IntegrationToken::requestTimeout($metadata),
-            ))->fetchSecrets(
-                (string) data_get($settings, 'project'),
-                (string) data_get($settings, 'environment'),
-                data_get($settings, 'entry'),
-            ),
+            'resync' => $this->fetchResyncSecrets($token, $metadata, $settings),
             default => throw new \RuntimeException("Unsupported secret manager provider [{$token->provider}]."),
         };
+    }
+
+    /**
+     * Checks the server token first (lookup-self): a token that is no longer a Resync server token, or that reads
+     * another project or environment, is refused before any read. Its expiry is refreshed on the token, so the
+     * token list and the deployment log show the days left.
+     *
+     * @param  array<string, mixed>  $metadata
+     * @param  array<string, mixed>  $settings
+     * @return array<string, string>
+     */
+    private function fetchResyncSecrets(IntegrationToken $token, array $metadata, array $settings): array
+    {
+        $project = (string) data_get($settings, 'project');
+        $environment = (string) data_get($settings, 'environment');
+        $entry = data_get($settings, 'entry');
+        // The ids are checked before the token is sent anywhere.
+        ResyncService::location($project, $environment, $entry);
+
+        $resync = new ResyncService(
+            (string) data_get($metadata, 'base_url', ResyncService::DEFAULT_ENGINE_URL),
+            $token->token,
+            (string) data_get($metadata, 'organization'),
+            IntegrationToken::requestTimeout($metadata),
+        );
+        $serverToken = $resync->serverToken();
+        $token->recordReportedMetadata($serverToken->metadata());
+        $serverToken->assertReads($project, $environment, $entry);
+
+        return $resync->fetchSecrets($project, $environment, $entry);
     }
 
     /**

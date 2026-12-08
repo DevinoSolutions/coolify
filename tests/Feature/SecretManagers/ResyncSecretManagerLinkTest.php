@@ -95,6 +95,7 @@ test('a refused resync setting names Resync and the field, and never shows the v
 
 test('a resync link reads its entry with the team token and resolves a reference at deployment', function () {
     Http::fake([
+        'https://engine.example.com/v1/auth/token/lookup-self' => Http::response(['data' => ['policies' => ['p-api1-prod-m'], 'expire_time' => '2099-01-07T08:00:00Z']]),
         'https://engine.example.com/v1/p-api1/data/prod/postify' => Http::response([
             'data' => ['data' => ['DB_URL' => 'postgres://remote']],
         ]),
@@ -112,8 +113,9 @@ test('a resync link reads its entry with the team token and resolves a reference
         && $request->hasHeader('X-Vault-Token', 's.resync-server-token'));
 });
 
-test('a deployment with a token for another environment fails with the resync error and without the token', function () {
+test('a deployment whose read the engine refuses (another server address) fails with the resync error and without the token', function () {
     Http::fake([
+        'https://engine.example.com/v1/auth/token/lookup-self' => Http::response(['data' => ['policies' => ['p-api1-staging-m'], 'expire_time' => '2099-01-07T08:00:00Z']]),
         'https://engine.example.com/v1/p-api1/data/staging/app' => Http::response(['errors' => ['permission denied']], 403),
     ]);
     $this->application->secretManagerLink()->create([

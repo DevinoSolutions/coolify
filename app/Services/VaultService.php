@@ -53,6 +53,23 @@ class VaultService
     }
 
     /**
+     * The token's own `auth/token/lookup-self` data: its policies, expiry, and other metadata, never its id.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws VaultApiException when the engine refuses the token
+     */
+    public function lookupSelf(): array
+    {
+        $response = $this->client()->get($this->baseUrl.'/v1/auth/token/lookup-self');
+        if (! $response->successful()) {
+            throw new VaultApiException('Vault API error: '.($response->json('errors.0') ?? 'HTTP '.$response->status()), $response->status());
+        }
+
+        return collect((array) $response->json('data', []))->except(['id', 'accessor'])->all();
+    }
+
+    /**
      * The names of the KV v2 secrets directly inside a folder, sorted, without subfolders. An empty or missing
      * folder has none: Vault answers 404 for it.
      *

@@ -40,6 +40,19 @@
                 <x-forms.input type="number" min="1" max="300" id="metadata.timeout" label="Request timeout (optional)"
                     placeholder="10" helper="Seconds to wait for each request. Increase it if your instance responds slowly." />
             </div>
+            @if (filled(data_get($integrationToken->metadata, 'reads')) || $integrationToken->expiresAt() !== null)
+                <p @class([
+                    'text-[12px]',
+                    'text-red-600 dark:text-red-400' => ($integrationToken->expiresInDays() ?? PHP_INT_MAX) <= \App\Models\IntegrationToken::EXPIRY_WARNING_DAYS,
+                    'text-neutral-500 dark:text-fg-dim' => ($integrationToken->expiresInDays() ?? PHP_INT_MAX) > \App\Models\IntegrationToken::EXPIRY_WARNING_DAYS,
+                ])>
+                    @if (filled(data_get($integrationToken->metadata, 'reads')))
+                        Reads {{ data_get($integrationToken->metadata, 'reads') }}.
+                    @endif
+                    {{ $integrationToken->expiryNotice() }}
+                    Checked with Resync on save and on every deployment.
+                </p>
+            @endif
         @endif
 
         @if ($integrationToken->provider === 'cloudflare')

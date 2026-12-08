@@ -15980,7 +15980,7 @@
                                         "type": "boolean"
                                     },
                                     "metadata": {
-                                        "description": "Secret managers only: base_url, client_id (Infisical), namespace (Vault), organization (Resync), timeout.",
+                                        "description": "Secret managers only: base_url, client_id (Infisical), namespace (Vault), organization (Resync), timeout. Resync also reports reads and expires_at, which are set by Coolify and ignored here.",
                                         "type": "object"
                                     }
                                 },

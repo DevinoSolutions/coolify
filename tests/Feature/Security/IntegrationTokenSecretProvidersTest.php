@@ -195,14 +195,16 @@ test('choosing resync fills in the resync engine url', function () {
 
 test('a resync server token is validated with lookup-self in the organisation namespace before it is saved', function () {
     Http::fake([
-        'https://example.com/v1/auth/token/lookup-self' => Http::response(['data' => []]),
+        'https://example.com/v1/auth/token/lookup-self' => Http::response(['data' => [
+            'policies' => ['p-api1-prod-m'], 'expire_time' => '2027-01-07T08:00:00Z',
+        ]]),
     ]);
 
     Livewire::test(IntegrationTokenForm::class)
         ->set('provider', 'resync')
         ->set('name', 'Resync prod')
         ->set('token', 's.resync-token')
-        ->set('metadata', ['base_url' => 'https://example.com', 'organization' => 'o-org123'])
+        ->set('metadata', ['base_url' => 'https://example.com', 'organization' => 'o-org123', 'expires_at' => '2099-01-01T00:00:00+00:00'])
         ->call('addToken')
         ->assertHasNoErrors();
 
@@ -210,7 +212,11 @@ test('a resync server token is validated with lookup-self in the organisation na
         && $request->hasHeader('X-Vault-Token', 's.resync-token'));
 
     $token = IntegrationToken::query()->where('provider', 'resync')->firstOrFail();
-    expect($token->metadata)->toBe(['base_url' => 'https://example.com', 'organization' => 'o-org123'])
+    // The expiry is what Resync reported, never a value typed into the form.
+    expect($token->metadata)->toBe([
+        'base_url' => 'https://example.com', 'organization' => 'o-org123',
+        'reads' => 'p-api1/prod', 'expires_at' => '2027-01-07T08:00:00+00:00',
+    ])
         ->and($token->capabilities)->toBe(['secrets'])
         ->and($token->providerName())->toBe('Resync')
         ->and($token->isSecretManager())->toBeTrue();

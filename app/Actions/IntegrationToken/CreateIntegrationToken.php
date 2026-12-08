@@ -77,7 +77,7 @@ class CreateIntegrationToken
         bool $automaticDns = true,
         bool $proxiedDns = false,
     ): IntegrationToken {
-        $metadata = array_filter($metadata, fn ($value) => filled($value));
+        $metadata = IntegrationToken::userMetadata($provider, array_filter($metadata, fn ($value) => filled($value)));
         if ($provider === 'cloudflare' && ! $automaticDns) {
             $metadata['automatic_dns'] = false;
         }
@@ -85,9 +85,7 @@ class CreateIntegrationToken
             $metadata['proxied_dns'] = true;
         }
 
-        if (! $this->validator->validate($provider, $token, $capabilities, $metadata)) {
-            throw new RuntimeException($this->validator->errorMessage($provider));
-        }
+        $metadata += $this->validator->check($provider, $token, $capabilities, $metadata);
 
         return DB::transaction(function () use ($teamId, $provider, $name, $token, $capabilities, $metadata): IntegrationToken {
             $integrationToken = IntegrationToken::query()->create([

@@ -106,7 +106,7 @@ describe('requests', function () {
 
     test('the token is checked with lookup-self inside the organisation namespace', function () {
         Http::fake([
-            'https://engine.example.com/v1/auth/token/lookup-self' => Http::response(['data' => ['policies' => ['p-api1-prod-m']]]),
+            'https://engine.example.com/v1/auth/token/lookup-self' => Http::response(['data' => ['policies' => ['p-api1-prod-m'], 'expire_time' => '2027-01-07T08:00:00Z']]),
         ]);
 
         expect(resyncTestService('o-org123')->validate())->toBeTrue();
