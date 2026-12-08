@@ -4,7 +4,7 @@
     'label' => null,
     'helper' => null,
     'required' => false,
-    'options' => [], // list of ['value' => ..., 'label' => ..., 'description' => ?string, 'disabled' => bool, 'dot' => ?string, 'state' => ?string]
+    'options' => [], // list of ['value' => ..., 'label' => ..., 'description' => ?string, 'disabled' => bool, 'dot' => ?string, 'state' => ?string, 'icon' => ?string (image URL)]
     'placeholder' => 'Select…',
     'emptyText' => 'No options available.',
     'live' => false,
@@ -246,6 +246,9 @@
             :aria-expanded="open" @if ($tooltip) :title="title" @endif>
             <span class="listbox-trigger-label flex items-center gap-2">
                 <span x-show="selectedOption?.dot" class="size-1.5 shrink-0 rounded-full" :class="dotClass(selectedOption?.dot)"></span>
+                <template x-if="selectedOption?.icon">
+                    <img :src="selectedOption.icon" alt="" aria-hidden="true" class="size-4 shrink-0 object-contain">
+                </template>
                 <span class="min-w-0 truncate" x-text="current">{{ $multiple ? $multipleLabel : '' }}</span>
                 <span x-show="selectedOption?.state" class="shrink-0 text-xs text-neutral-500 dark:text-fg-dim" x-text="selectedOption?.state"></span>
             </span>
@@ -301,6 +304,9 @@
                                 :aria-selected="isSelected(option)" @click="choose(option)">
                                 <span class="flex min-w-0 items-center gap-2 text-left">
                                     <span x-show="option.dot" class="size-1.5 shrink-0 rounded-full" :class="dotClass(option.dot)"></span>
+                                    <template x-if="option.icon">
+                                        <img :src="option.icon" alt="" aria-hidden="true" class="size-4 shrink-0 object-contain">
+                                    </template>
                                     <span class="flex min-w-0 flex-col items-start">
                                         <span class="flex min-w-0 items-baseline gap-2">
                                             <span class="truncate" x-text="option.label"></span>
