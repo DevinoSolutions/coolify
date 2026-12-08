@@ -786,6 +786,9 @@
                                         },
                                         "path": {
                                             "type": "string"
+                                        },
+                                        "entry": {
+                                            "type": "string"
                                         }
                                     }
                                 }
@@ -831,6 +834,9 @@
                                                 "type": "string"
                                             },
                                             "path": {
+                                                "type": "string"
+                                            },
+                                            "entry": {
                                                 "type": "string"
                                             }
                                         }
@@ -1445,6 +1451,9 @@
                                         },
                                         "path": {
                                             "type": "string"
+                                        },
+                                        "entry": {
+                                            "type": "string"
                                         }
                                     }
                                 }
@@ -1490,6 +1499,9 @@
                                                 "type": "string"
                                             },
                                             "path": {
+                                                "type": "string"
+                                            },
+                                            "entry": {
                                                 "type": "string"
                                             }
                                         }
@@ -2096,6 +2108,9 @@
                                         },
                                         "path": {
                                             "type": "string"
+                                        },
+                                        "entry": {
+                                            "type": "string"
                                         }
                                     }
                                 }
@@ -2141,6 +2156,9 @@
                                                 "type": "string"
                                             },
                                             "path": {
+                                                "type": "string"
+                                            },
+                                            "entry": {
                                                 "type": "string"
                                             }
                                         }
@@ -2661,6 +2679,9 @@
                                         },
                                         "path": {
                                             "type": "string"
+                                        },
+                                        "entry": {
+                                            "type": "string"
                                         }
                                     }
                                 }
@@ -2706,6 +2727,9 @@
                                                 "type": "string"
                                             },
                                             "path": {
+                                                "type": "string"
+                                            },
+                                            "entry": {
                                                 "type": "string"
                                             }
                                         }
@@ -3226,6 +3250,9 @@
                                         },
                                         "path": {
                                             "type": "string"
+                                        },
+                                        "entry": {
+                                            "type": "string"
                                         }
                                     }
                                 }
@@ -3271,6 +3298,9 @@
                                                 "type": "string"
                                             },
                                             "path": {
+                                                "type": "string"
+                                            },
+                                            "entry": {
                                                 "type": "string"
                                             }
                                         }
@@ -3779,6 +3809,9 @@
                                         },
                                         "path": {
                                             "type": "string"
+                                        },
+                                        "entry": {
+                                            "type": "string"
                                         }
                                     }
                                 }
@@ -3824,6 +3857,9 @@
                                                 "type": "string"
                                             },
                                             "path": {
+                                                "type": "string"
+                                            },
+                                            "entry": {
                                                 "type": "string"
                                             }
                                         }
@@ -4326,6 +4362,9 @@
                                         },
                                         "path": {
                                             "type": "string"
+                                        },
+                                        "entry": {
+                                            "type": "string"
                                         }
                                     }
                                 }
@@ -4371,6 +4410,9 @@
                                                 "type": "string"
                                             },
                                             "path": {
+                                                "type": "string"
+                                            },
+                                            "entry": {
                                                 "type": "string"
                                             }
                                         }
@@ -4867,6 +4909,9 @@
                                         },
                                         "path": {
                                             "type": "string"
+                                        },
+                                        "entry": {
+                                            "type": "string"
                                         }
                                     }
                                 }
@@ -4912,6 +4957,9 @@
                                                 "type": "string"
                                             },
                                             "path": {
+                                                "type": "string"
+                                            },
+                                            "entry": {
                                                 "type": "string"
                                             }
                                         }
@@ -5396,6 +5444,9 @@
                                         },
                                         "path": {
                                             "type": "string"
+                                        },
+                                        "entry": {
+                                            "type": "string"
                                         }
                                     }
                                 }
@@ -5441,6 +5492,9 @@
                                                 "type": "string"
                                             },
                                             "path": {
+                                                "type": "string"
+                                            },
+                                            "entry": {
                                                 "type": "string"
                                             }
                                         }
@@ -5943,6 +5997,9 @@
                                         },
                                         "path": {
                                             "type": "string"
+                                        },
+                                        "entry": {
+                                            "type": "string"
                                         }
                                     }
                                 }
@@ -5988,6 +6045,9 @@
                                                 "type": "string"
                                             },
                                             "path": {
+                                                "type": "string"
+                                            },
+                                            "entry": {
                                                 "type": "string"
                                             }
                                         }
@@ -6448,6 +6508,9 @@
                                         },
                                         "path": {
                                             "type": "string"
+                                        },
+                                        "entry": {
+                                            "type": "string"
                                         }
                                     }
                                 }
@@ -6493,6 +6556,9 @@
                                                 "type": "string"
                                             },
                                             "path": {
+                                                "type": "string"
+                                            },
+                                            "entry": {
                                                 "type": "string"
                                             }
                                         }

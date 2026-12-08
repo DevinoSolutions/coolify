@@ -26,6 +26,12 @@ class IntegrationTokenValidator
                 data_get($metadata, 'namespace'),
                 IntegrationToken::requestTimeout($metadata),
             ))->validate(),
+            'resync' => (new ResyncService(
+                (string) data_get($metadata, 'base_url', ResyncService::DEFAULT_ENGINE_URL),
+                $token,
+                (string) data_get($metadata, 'organization'),
+                IntegrationToken::requestTimeout($metadata),
+            ))->validate(),
             default => false,
         };
     }
@@ -37,6 +43,7 @@ class IntegrationTokenValidator
             'doppler' => 'The Doppler token could not be verified. Check the token and its access.',
             'infisical' => 'Infisical login failed. Check the base URL, the client ID, and the client secret.',
             'vault' => 'The Vault token could not be verified. Check the base URL, the namespace, and the token.',
+            'resync' => 'Resync did not accept this server token. Check the engine URL, the organisation id, and the token, and that the server in Resync has the IP address of this Coolify instance.',
             default => 'The token could not be verified.',
         };
     }

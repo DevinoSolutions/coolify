@@ -87,6 +87,7 @@ Flags: `buildtime`, `runtime`, `literal`, `multiline`. For a Docker Compose appl
 | --- | --- |
 | Infisical | `project_id` and `environment` (required), `secret_path` (default `/`) |
 | HashiCorp Vault | `mount` and `path` (required) |
+| Resync | `project` and `environment` (required), `entry` (default: every entry of the environment) |
 | Doppler service account token | `project` and `config` (required) |
 | Doppler service token, other providers | None |
 

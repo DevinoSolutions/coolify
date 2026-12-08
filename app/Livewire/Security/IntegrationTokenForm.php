@@ -5,6 +5,7 @@ namespace App\Livewire\Security;
 use App\Actions\IntegrationToken\CreateIntegrationToken;
 use App\Models\IntegrationToken;
 use App\Services\IntegrationTokenValidator;
+use App\Services\ResyncService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Client\ConnectionException;
 use Livewire\Component;
@@ -43,9 +44,11 @@ class IntegrationTokenForm extends Component
             $this->proxiedDns = false;
         } else {
             $this->capabilities = ['secrets'];
-            $this->metadata = $this->provider === 'infisical'
-                ? ['base_url' => 'https://app.infisical.com']
-                : [];
+            $this->metadata = match ($this->provider) {
+                'infisical' => ['base_url' => 'https://app.infisical.com'],
+                'resync' => ['base_url' => ResyncService::DEFAULT_ENGINE_URL],
+                default => [],
+            };
         }
     }
 

@@ -8,7 +8,7 @@
         @if (! $link && $availableTokens->isEmpty())
             @can('viewAny', \App\Models\IntegrationToken::class)
                 <x-empty title="No secret manager tokens"
-                    description="Add a Doppler, Infisical, or HashiCorp Vault token first."
+                    description="Add a Doppler, Infisical, HashiCorp Vault, or Resync token first."
                     icon-name="keys" size="sm">
                     <x-slot:actions>
                         <a class="button" href="{{ route('security.integration-tokens') }}" {{ wireNavigate() }}>
@@ -69,6 +69,17 @@
                                     canGate="useTeamCredentials" :canResource="$resource" wire:blur="saveSettings" />
                                 <x-forms.input required id="settings.path" label="Secret path"
                                     placeholder="my-app/production" canGate="useTeamCredentials" :canResource="$resource" wire:blur="saveSettings" />
+                            </div>
+                        @elseif ($selectedToken?->provider === 'resync')
+                            <div class="grid gap-4 lg:grid-cols-3">
+                                <x-forms.input required id="settings.project" label="Project" placeholder="p-api1"
+                                    helper="The secrets engine mount that Resync shows with the token, p-&lt;id&gt;. The id alone works too."
+                                    canGate="useTeamCredentials" :canResource="$resource" wire:blur="saveSettings" />
+                                <x-forms.input required id="settings.environment" label="Environment" placeholder="prod"
+                                    canGate="useTeamCredentials" :canResource="$resource" wire:blur="saveSettings" />
+                                <x-forms.input id="settings.entry" label="Entry (optional)" placeholder="app"
+                                    helper="Empty reads every entry of the environment. A token limited to one entry needs that entry here."
+                                    canGate="useTeamCredentials" :canResource="$resource" wire:blur="saveSettings" />
                             </div>
                         @endif
 

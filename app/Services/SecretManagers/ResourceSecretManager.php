@@ -4,6 +4,7 @@ namespace App\Services\SecretManagers;
 
 use App\Models\IntegrationToken;
 use App\Models\SecretManagerLink;
+use App\Rules\ResyncId;
 use App\Support\RemoteSecretReferences;
 use App\Support\ValidationPatterns;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -68,6 +69,11 @@ class ResourceSecretManager
             'vault' => [
                 'settings.mount' => ['required', 'string'],
                 'settings.path' => ['required', 'string'],
+            ],
+            'resync' => [
+                'settings.project' => ['required', 'string', ResyncId::project()],
+                'settings.environment' => ['required', 'string', ResyncId::environment()],
+                'settings.entry' => ['nullable', 'string', ResyncId::entry()],
             ],
             default => [],
         };

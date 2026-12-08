@@ -129,6 +129,7 @@ class UpdateIntegrationToken
         return match ($provider) {
             'vault' => ['base_url', 'namespace'],
             'infisical' => ['base_url', 'client_id'],
+            'resync' => ['base_url', 'organization'],
             default => [],
         };
     }
@@ -151,6 +152,7 @@ class UpdateIntegrationToken
         return match ($provider) {
             'infisical' => 'Enter the client secret again when you change the base URL or the client ID.',
             'vault' => 'Enter the token again when you change the base URL or the namespace.',
+            'resync' => 'Enter the server token again when you change the engine URL or the organisation id.',
             default => 'Enter the token again when you change the connection settings.',
         };
     }

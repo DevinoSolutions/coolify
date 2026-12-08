@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Services\DopplerService;
 use App\Services\InfisicalService;
+use App\Services\ResyncService;
 use App\Services\VaultService;
 use App\Support\RemoteSecretReferences;
 use App\Support\ValidationPatterns;
@@ -92,6 +93,16 @@ class SecretManagerLink extends BaseModel
                 (string) data_get($settings, 'mount', 'secret'),
                 (string) data_get($settings, 'path'),
             ),
+            'resync' => (new ResyncService(
+                (string) data_get($metadata, 'base_url', ResyncService::DEFAULT_ENGINE_URL),
+                $token->token,
+                (string) data_get($metadata, 'organization'),
+                IntegrationToken::requestTimeout($metadata),
+            ))->fetchSecrets(
+                (string) data_get($settings, 'project'),
+                (string) data_get($settings, 'environment'),
+                data_get($settings, 'entry'),
+            ),
             default => throw new \RuntimeException("Unsupported secret manager provider [{$token->provider}]."),
         };
     }
@@ -148,6 +159,11 @@ class SecretManagerLink extends BaseModel
             ])), '/') ?: 'token scope',
             'infisical' => data_get($settings, 'project_id').'/'.data_get($settings, 'environment').data_get($settings, 'secret_path', '/'),
             'vault' => data_get($settings, 'mount', 'secret').'/'.data_get($settings, 'path'),
+            'resync' => implode('/', array_filter([
+                'p-'.preg_replace('/^p-/', '', (string) data_get($settings, 'project')),
+                data_get($settings, 'environment'),
+                data_get($settings, 'entry'),
+            ], fn ($part) => filled($part))),
             default => '',
         };
     }

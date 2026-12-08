@@ -3,6 +3,7 @@
 namespace App\Actions\IntegrationToken;
 
 use App\Models\IntegrationToken;
+use App\Rules\ResyncId;
 use App\Services\Dns\CloudflareDnsProvider;
 use App\Services\IntegrationTokenValidator;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +51,10 @@ class CreateIntegrationToken
         } elseif ($provider === 'vault') {
             $rules['metadata.base_url'] = ['required', 'url:http,https'];
             $rules['metadata.namespace'] = ['nullable', 'string'];
+            $rules['metadata.timeout'] = ['nullable', 'integer', 'min:1', 'max:300'];
+        } elseif ($provider === 'resync') {
+            $rules['metadata.base_url'] = ['required', 'url:http,https'];
+            $rules['metadata.organization'] = ['required', 'string', ResyncId::organization()];
             $rules['metadata.timeout'] = ['nullable', 'integer', 'min:1', 'max:300'];
         }
 

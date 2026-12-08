@@ -10,13 +10,14 @@ class IntegrationToken extends BaseModel
 {
     use HasFactory;
 
-    public const SECRET_MANAGER_PROVIDERS = ['doppler', 'infisical', 'vault'];
+    public const SECRET_MANAGER_PROVIDERS = ['doppler', 'infisical', 'vault', 'resync'];
 
     public const PROVIDER_NAMES = [
         'cloudflare' => 'Cloudflare',
         'doppler' => 'Doppler',
         'infisical' => 'Infisical',
         'vault' => 'HashiCorp Vault',
+        'resync' => 'Resync',
     ];
 
     protected $fillable = [

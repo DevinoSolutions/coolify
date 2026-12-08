@@ -10,6 +10,7 @@
                     helper="{{ match ($integrationToken->provider) {
                         'infisical' => 'Paste a replacement client secret to rotate this credential. Required when you change the base URL or the client ID.',
                         'vault' => 'Paste a replacement token to rotate this credential. Required when you change the base URL or the namespace.',
+                        'resync' => 'Paste a new server token from Resync before the current one expires. Required when you change the engine URL or the organisation id.',
                         default => 'Paste a replacement token to rotate this credential.',
                     } }}" />
             </div>
@@ -28,6 +29,14 @@
                 <x-forms.input required id="metadata.base_url" label="Base URL"
                     placeholder="https://vault.example.com:8200" />
                 <x-forms.input id="metadata.namespace" label="Namespace (optional)" />
+                <x-forms.input type="number" min="1" max="300" id="metadata.timeout" label="Request timeout (optional)"
+                    placeholder="10" helper="Seconds to wait for each request. Increase it if your instance responds slowly." />
+            </div>
+        @elseif ($integrationToken->provider === 'resync')
+            <div class="grid gap-4 lg:grid-cols-2">
+                <x-forms.input required id="metadata.base_url" label="Engine URL"
+                    placeholder="{{ \App\Services\ResyncService::DEFAULT_ENGINE_URL }}" />
+                <x-forms.input required id="metadata.organization" label="Organisation id" placeholder="o-abc123" />
                 <x-forms.input type="number" min="1" max="300" id="metadata.timeout" label="Request timeout (optional)"
                     placeholder="10" helper="Seconds to wait for each request. Increase it if your instance responds slowly." />
             </div>

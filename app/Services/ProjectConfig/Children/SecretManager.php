@@ -27,7 +27,7 @@ class SecretManager implements ChildRecords
      * The settings keys of all providers (ResourceSecretManager::settingsRules()). The schema rejects other keys,
      * and the plan checks these per provider.
      */
-    private const SETTINGS_KEYS = ['project', 'config', 'project_id', 'environment', 'secret_path', 'mount', 'path'];
+    private const SETTINGS_KEYS = ['project', 'config', 'project_id', 'environment', 'secret_path', 'mount', 'path', 'entry'];
 
     public function key(): string
     {
