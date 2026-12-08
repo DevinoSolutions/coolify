@@ -143,7 +143,7 @@ describe('saving', function () {
             ->and($messages->first())->not->toContain(RESYNC_SERVER_TOKEN);
         $this->assertDatabaseCount('integration_tokens', 0);
     })->with([
-        'a token that cannot look itself up (a member token, or the wrong address)' => [403, 'Resync refused this server token'],
+        'a token that cannot look itself up (a member token, the wrong address, or a revoked token)' => [403, 'or it was revoked (its server was removed in Resync) or has expired.'],
         'a token that is not one server policy (an org-wide token)' => [fn () => resyncLookup(['default', 'p-api1-prod-r']), 'not a Resync server token'],
     ]);
 
@@ -288,6 +288,29 @@ describe('a deployment', function () {
         expect(fn () => $link->fetchSecrets())
             ->toThrow(RemoteSecretException::class, 'Resync: this server token reads p-api1/prod, not p-api1/staging.');
         Http::assertSentCount(1);
+    });
+
+    test('with a token revoked in Resync (its server removed) is refused before any read, and the error says it may be revoked', function () {
+        Http::fake([
+            'https://engine.example.com/v1/auth/token/lookup-self' => Http::response(['errors' => ['permission denied']], 403),
+            'https://engine.example.com/*' => Http::response(['data' => ['data' => ['DB_URL' => 'never-read']]]),
+        ]);
+        $link = $this->application->secretManagerLink()->create([
+            'integration_token_id' => $this->resyncToken->id,
+            'settings' => ['project' => 'api1', 'environment' => 'prod', 'entry' => 'app'],
+        ]);
+
+        try {
+            $link->fetchSecrets();
+            $this->fail('The revoked token was accepted.');
+        } catch (RemoteSecretException $e) {
+            expect($e->getMessage())->toStartWith('Resync refused this server token for o-org123:')
+                ->toContain('or it was revoked (its server was removed in Resync) or has expired.')
+                ->not->toContain(RESYNC_SERVER_TOKEN)
+                ->not->toContain('permission denied');
+        }
+        Http::assertSentCount(1);
+        expect($this->resyncToken->fresh()->metadata['expires_at'])->toBe('2027-01-01T08:00:00+00:00');
     });
 
     test('with a token that stopped being a server token is refused before any read', function () {

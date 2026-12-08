@@ -236,7 +236,8 @@ test('a resync server token that the engine refuses is not saved and the error n
 
     $this->assertDatabaseCount('integration_tokens', 0);
     expect(app(IntegrationTokenValidator::class)->errorMessage('resync'))
-        ->toStartWith('Resync did not accept this server token.');
+        ->toStartWith('Resync did not accept this server token.')
+        ->toContain('revoked (its server was removed in Resync) or have expired.');
 });
 
 test('a resync organisation id outside the resync grammar is refused before any request', function (string $organization) {

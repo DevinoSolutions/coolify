@@ -78,7 +78,7 @@ class IntegrationTokenValidator
             'doppler' => 'The Doppler token could not be verified. Check the token and its access.',
             'infisical' => 'Infisical login failed. Check the base URL, the client ID, and the client secret.',
             'vault' => 'The Vault token could not be verified. Check the base URL, the namespace, and the token.',
-            'resync' => 'Resync did not accept this server token. Check the engine URL, the organisation id, and the token, and that the server in Resync has the IP address of this Coolify instance.',
+            'resync' => 'Resync did not accept this server token. Check the engine URL, the organisation id, and the token, and that the server in Resync has the IP address of this Coolify instance. The token may also have been revoked (its server was removed in Resync) or have expired.',
             default => 'The token could not be verified.',
         };
     }

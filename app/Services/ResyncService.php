@@ -180,8 +180,8 @@ class ResyncService
             throw new RemoteSecretException('Resync could not be reached. Check the engine URL and the network of this Coolify instance.', previous: $e);
         } catch (VaultApiException $e) {
             $message = match (true) {
-                $e->status === 403 && $listing => "Resync refused to list {$location} with this server token. A token limited to one entry cannot list its environment: set the entry. Otherwise the token was created for another environment, another organisation, or another server address.",
-                $e->status === 403 => "Resync refused this server token for {$location}. A server token reads only the environment, or the one entry, it was created for, and only from the IP address of the server it was created for.",
+                $e->status === 403 && $listing => "Resync refused to list {$location} with this server token. A token limited to one entry cannot list its environment: set the entry. Otherwise the token was created for another environment, another organisation, or another server address, or it was revoked (its server was removed in Resync) or has expired.",
+                $e->status === 403 => "Resync refused this server token for {$location}: it was created for another environment, entry or server address, or it was revoked (its server was removed in Resync) or has expired.",
                 default => "Resync answered HTTP {$e->status} for {$location}.",
             };
 

@@ -128,7 +128,7 @@ test('a deployment whose read the engine refuses (another server address) fails 
         $this->application->resolveSecretManagerEnvironmentVariableValue($variable);
         $this->fail('The reference resolved.');
     } catch (RemoteSecretException $e) {
-        expect($e->getMessage())->toStartWith('Resync refused this server token for p-api1/staging/app.')
+        expect($e->getMessage())->toStartWith('Resync refused this server token for p-api1/staging/app:')
             ->not->toContain('s.resync-server-token');
     }
 });

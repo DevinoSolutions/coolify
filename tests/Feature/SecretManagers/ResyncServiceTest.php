@@ -200,7 +200,8 @@ describe('errors', function () {
             resyncTestService()->fetchSecrets('api1', 'staging', 'app');
             $this->fail('The read was accepted.');
         } catch (RemoteSecretException $e) {
-            expect($e->getMessage())->toStartWith('Resync refused this server token for p-api1/staging/app.')
+            expect($e->getMessage())->toStartWith('Resync refused this server token for p-api1/staging/app:')
+                ->toContain('or it was revoked (its server was removed in Resync) or has expired.')
                 ->not->toContain(RESYNC_TEST_TOKEN)
                 ->not->toContain('1 error occurred');
         }
