@@ -121,6 +121,31 @@ describe('saving', function () {
         $this->assertDatabaseCount('integration_tokens', 0);
     });
 
+    test('one refused save shows exactly one message', function (array|int $lookup, string $message) {
+        Http::fake(['https://example.com/v1/auth/token/lookup-self' => is_int($lookup)
+            ? Http::response(['errors' => ['permission denied']], $lookup)
+            : Http::response($lookup)]);
+
+        $component = Livewire::test(IntegrationTokenForm::class)
+            ->set('provider', 'resync')
+            ->set('name', 'Resync prod')
+            ->set('token', RESYNC_SERVER_TOKEN)
+            ->set('metadata', ['base_url' => 'https://example.com', 'organization' => 'org123'])
+            ->call('addToken');
+
+        $messages = collect($component->effects['dispatches'] ?? [])
+            ->whereIn('name', ['error', 'success'])
+            ->map(fn (array $dispatch): string => (string) json_encode($dispatch['params']))
+            ->values();
+        expect($messages)->toHaveCount(1)
+            ->and($messages->first())->toContain($message)
+            ->and($messages->first())->not->toContain(RESYNC_SERVER_TOKEN);
+        $this->assertDatabaseCount('integration_tokens', 0);
+    })->with([
+        'a token that cannot look itself up (a member token, or the wrong address)' => [403, 'Resync refused this server token'],
+        'a token that is not one server policy (an org-wide token)' => [fn () => resyncLookup(['default', 'p-api1-prod-r']), 'not a Resync server token'],
+    ]);
+
     test('the server token is stored encrypted, never in the clear', function () {
         Http::fake(['https://example.com/v1/auth/token/lookup-self' => Http::response(resyncLookup())]);
 
