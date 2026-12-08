@@ -27,7 +27,11 @@
                     placeholder="{{ $provider === 'cloudflare' ? 'Production DNS' : 'Production secrets' }}" />
                 <x-forms.input required type="password" id="token"
                     label="{{ match ($provider) { 'vault' => 'Vault token', 'resync' => 'Server token', default => 'API token' } }}"
-                    placeholder="{{ $provider === 'resync' ? 'Paste the server token from Resync' : 'Paste the provider token' }}" />
+                    placeholder="{{ $provider === 'resync' ? 'Paste the server token from Resync' : 'Paste the provider token' }}"
+                    {{-- Password managers must not offer to save a Resync server token as a login. --}}
+                    :data-bwignore="$provider === 'resync' ? 'true' : null"
+                    :data-1p-ignore="$provider === 'resync' ? 'true' : null"
+                    :data-lpignore="$provider === 'resync' ? 'true' : null" />
             </div>
         @endif
 

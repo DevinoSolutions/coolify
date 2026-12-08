@@ -2,6 +2,7 @@
 
 use App\Actions\IntegrationToken\UpdateIntegrationToken;
 use App\Exceptions\RemoteSecretException;
+use App\Livewire\Security\IntegrationTokenEditor;
 use App\Livewire\Security\IntegrationTokenForm;
 use App\Models\Application;
 use App\Models\Environment;
@@ -179,6 +180,36 @@ describe('saving', function () {
 
         UpdateIntegrationToken::run($token->fresh(), 'Resync production', 's.new-server-token', ['secrets'], $settings, false, false, 'ui');
         expect($token->fresh()->metadata)->toBe(['base_url' => 'https://example.com', 'organization' => 'org123', 'reads' => 'p-api1/staging', 'expires_at' => '2027-01-01T08:00:00+00:00']);
+    });
+});
+
+describe('password managers', function () {
+    test('are told to leave the Resync server token field alone, and other providers keep the plain field', function () {
+        $tokenInput = function (string $html, string $name): string {
+            preg_match('/<input\b[^>]*\bname="'.preg_quote($name, '/').'"[^>]*>/', $html, $match);
+
+            return $match[0] ?? '';
+        };
+        $ignored = fn (string $input): bool => str_contains($input, 'autocomplete="off"')
+            && str_contains($input, 'data-bwignore="true"')
+            && str_contains($input, 'data-1p-ignore="true"')
+            && str_contains($input, 'data-lpignore="true"');
+
+        $resyncForm = $tokenInput(Livewire::test(IntegrationTokenForm::class)->set('provider', 'resync')->html(), 'token');
+        $vaultForm = $tokenInput(Livewire::test(IntegrationTokenForm::class)->set('provider', 'vault')->html(), 'token');
+        $saved = IntegrationToken::query()->create([
+            'team_id' => $this->team->id, 'provider' => 'resync', 'name' => 'Resync prod', 'token' => RESYNC_SERVER_TOKEN,
+            'capabilities' => ['secrets'], 'metadata' => ['base_url' => 'https://example.com', 'organization' => 'org123'],
+        ]);
+        $resyncEditor = $tokenInput(Livewire::test(IntegrationTokenEditor::class, ['integration_token_uuid' => $saved->uuid])->html(), 'newToken');
+
+        // The masked field: its type is "password" through Alpine (x-bind:type), not a static attribute.
+        expect($resyncForm)->toContain('x-bind:type="type"')
+            ->and($ignored($resyncForm))->toBeTrue()
+            ->and($ignored($resyncEditor))->toBeTrue()
+            ->and($resyncEditor)->not->toContain(RESYNC_SERVER_TOKEN)
+            ->and($vaultForm)->toContain('autocomplete="off"')
+            ->and($vaultForm)->not->toContain('data-bwignore');
     });
 });
 

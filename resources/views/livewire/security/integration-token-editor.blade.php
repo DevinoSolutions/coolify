@@ -12,7 +12,11 @@
                         'vault' => 'Paste a replacement token to rotate this credential. Required when you change the base URL or the namespace.',
                         'resync' => 'Paste a new server token from Resync before the current one expires. Required when you change the engine URL or the organisation id.',
                         default => 'Paste a replacement token to rotate this credential.',
-                    } }}" />
+                    } }}"
+                    {{-- Password managers must not offer to save a Resync server token as a login. --}}
+                    :data-bwignore="$integrationToken->provider === 'resync' ? 'true' : null"
+                    :data-1p-ignore="$integrationToken->provider === 'resync' ? 'true' : null"
+                    :data-lpignore="$integrationToken->provider === 'resync' ? 'true' : null" />
             </div>
         </div>
 
