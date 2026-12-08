@@ -3,6 +3,7 @@
 namespace App\Actions\IntegrationToken;
 
 use App\Models\IntegrationToken;
+use App\Rules\ResyncId;
 use App\Services\Dns\CloudflareDnsProvider;
 use App\Services\IntegrationTokenValidator;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +52,10 @@ class CreateIntegrationToken
             $rules['metadata.base_url'] = ['required', 'url:http,https'];
             $rules['metadata.namespace'] = ['nullable', 'string'];
             $rules['metadata.timeout'] = ['nullable', 'integer', 'min:1', 'max:300'];
+        } elseif ($provider === 'resync') {
+            $rules['metadata.base_url'] = ['required', 'url:http,https'];
+            $rules['metadata.organization'] = ['required', 'string', ResyncId::organization()];
+            $rules['metadata.timeout'] = ['nullable', 'integer', 'min:1', 'max:300'];
         }
 
         return $rules;
@@ -72,7 +77,7 @@ class CreateIntegrationToken
         bool $automaticDns = true,
         bool $proxiedDns = false,
     ): IntegrationToken {
-        $metadata = array_filter($metadata, fn ($value) => filled($value));
+        $metadata = IntegrationToken::userMetadata($provider, array_filter($metadata, fn ($value) => filled($value)));
         if ($provider === 'cloudflare' && ! $automaticDns) {
             $metadata['automatic_dns'] = false;
         }
@@ -80,9 +85,7 @@ class CreateIntegrationToken
             $metadata['proxied_dns'] = true;
         }
 
-        if (! $this->validator->validate($provider, $token, $capabilities, $metadata)) {
-            throw new RuntimeException($this->validator->errorMessage($provider));
-        }
+        $metadata += $this->validator->check($provider, $token, $capabilities, $metadata);
 
         return DB::transaction(function () use ($teamId, $provider, $name, $token, $capabilities, $metadata): IntegrationToken {
             $integrationToken = IntegrationToken::query()->create([

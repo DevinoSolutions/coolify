@@ -73,6 +73,17 @@
                                                     {{ $savedToken->dns_zones_count }} {{ Str::plural('zone', $savedToken->dns_zones_count) }}
                                                 </span>
                                             @endif
+                                            @php($daysLeft = $savedToken->expiresInDays())
+                                            @if ($daysLeft !== null)
+                                                <span title="{{ $savedToken->expiryNotice() }}"
+                                                    @class([
+                                                        'rounded-full px-2 py-0.5 text-[10px] font-medium uppercase',
+                                                        'bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-400' => $daysLeft <= \App\Models\IntegrationToken::EXPIRY_WARNING_DAYS,
+                                                        'bg-neutral-100 text-neutral-600 dark:bg-white/[0.06] dark:text-fg-dim' => $daysLeft > \App\Models\IntegrationToken::EXPIRY_WARNING_DAYS,
+                                                    ])>
+                                                    {{ $daysLeft < 0 ? 'Expired' : ($daysLeft === 0 ? 'Expires today' : "Expires in {$daysLeft} ".Str::plural('day', $daysLeft)) }}
+                                                </span>
+                                            @endif
                                         </div>
                                         <div class="flex justify-end">
                                             <button type="button" class="icon-button" title="Edit integration token"

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\VaultApiException;
 use App\Rules\SafeExternalUrl;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
@@ -43,12 +44,58 @@ class VaultService
         $response = $this->client()->get($this->baseUrl."/v1/{$mount}/data/{$path}");
 
         if (! $response->successful()) {
-            throw new \RuntimeException('Vault API error: '.($response->json('errors.0') ?? 'HTTP '.$response->status()));
+            throw new VaultApiException('Vault API error: '.($response->json('errors.0') ?? 'HTTP '.$response->status()), $response->status());
         }
 
         return collect($response->json('data.data', []))
             ->map(fn ($value) => is_string($value) ? $value : json_encode($value))
             ->all();
+    }
+
+    /**
+     * The token's own `auth/token/lookup-self` data: its policies, expiry, and other metadata, never its id.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws VaultApiException when the engine refuses the token
+     */
+    public function lookupSelf(): array
+    {
+        $response = $this->client()->get($this->baseUrl.'/v1/auth/token/lookup-self');
+        if (! $response->successful()) {
+            throw new VaultApiException('Vault API error: '.($response->json('errors.0') ?? 'HTTP '.$response->status()), $response->status());
+        }
+
+        return collect((array) $response->json('data', []))->except(['id', 'accessor'])->all();
+    }
+
+    /**
+     * The names of the KV v2 secrets directly inside a folder, sorted, without subfolders. An empty or missing
+     * folder has none: Vault answers 404 for it.
+     *
+     * @return list<string>
+     */
+    public function listSecretNames(string $mount, string $path): array
+    {
+        $mount = trim($mount, '/');
+        $path = trim($path, '/');
+
+        $response = $this->client()->get($this->baseUrl."/v1/{$mount}/metadata/{$path}", ['list' => 'true']);
+
+        if ($response->status() === 404) {
+            return [];
+        }
+        if (! $response->successful()) {
+            throw new VaultApiException('Vault API error: '.($response->json('errors.0') ?? 'HTTP '.$response->status()), $response->status());
+        }
+
+        $names = collect($response->json('data.keys', []))
+            ->filter(fn ($name) => is_string($name) && ! str_ends_with($name, '/'))
+            ->values()
+            ->all();
+        sort($names);
+
+        return $names;
     }
 
     private function client(): PendingRequest

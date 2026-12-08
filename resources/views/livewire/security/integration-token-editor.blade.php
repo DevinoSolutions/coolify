@@ -10,8 +10,13 @@
                     helper="{{ match ($integrationToken->provider) {
                         'infisical' => 'Paste a replacement client secret to rotate this credential. Required when you change the base URL or the client ID.',
                         'vault' => 'Paste a replacement token to rotate this credential. Required when you change the base URL or the namespace.',
+                        'resync' => 'Paste a new server token from Resync before the current one expires. Required when you change the engine URL or the organisation id.',
                         default => 'Paste a replacement token to rotate this credential.',
-                    } }}" />
+                    } }}"
+                    {{-- Password managers must not offer to save a Resync server token as a login. --}}
+                    :data-bwignore="$integrationToken->provider === 'resync' ? 'true' : null"
+                    :data-1p-ignore="$integrationToken->provider === 'resync' ? 'true' : null"
+                    :data-lpignore="$integrationToken->provider === 'resync' ? 'true' : null" />
             </div>
         </div>
 
@@ -31,6 +36,27 @@
                 <x-forms.input type="number" min="1" max="300" id="metadata.timeout" label="Request timeout (optional)"
                     placeholder="10" helper="Seconds to wait for each request. Increase it if your instance responds slowly." />
             </div>
+        @elseif ($integrationToken->provider === 'resync')
+            <div class="grid gap-4 lg:grid-cols-2">
+                <x-forms.input required id="metadata.base_url" label="Engine URL"
+                    placeholder="{{ \App\Services\ResyncService::DEFAULT_ENGINE_URL }}" />
+                <x-forms.input required id="metadata.organization" label="Organisation id" placeholder="o-abc123" />
+                <x-forms.input type="number" min="1" max="300" id="metadata.timeout" label="Request timeout (optional)"
+                    placeholder="10" helper="Seconds to wait for each request. Increase it if your instance responds slowly." />
+            </div>
+            @if (filled(data_get($integrationToken->metadata, 'reads')) || $integrationToken->expiresAt() !== null)
+                <p @class([
+                    'text-[12px]',
+                    'text-red-600 dark:text-red-400' => ($integrationToken->expiresInDays() ?? PHP_INT_MAX) <= \App\Models\IntegrationToken::EXPIRY_WARNING_DAYS,
+                    'text-neutral-500 dark:text-fg-dim' => ($integrationToken->expiresInDays() ?? PHP_INT_MAX) > \App\Models\IntegrationToken::EXPIRY_WARNING_DAYS,
+                ])>
+                    @if (filled(data_get($integrationToken->metadata, 'reads')))
+                        Reads {{ data_get($integrationToken->metadata, 'reads') }}.
+                    @endif
+                    {{ $integrationToken->expiryNotice() }}
+                    Checked with Resync on save and on every deployment.
+                </p>
+            @endif
         @endif
 
         @if ($integrationToken->provider === 'cloudflare')

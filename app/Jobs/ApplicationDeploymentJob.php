@@ -19,6 +19,7 @@ use App\Models\EnvironmentVariable;
 use App\Models\GiteaApp;
 use App\Models\GithubApp;
 use App\Models\GitlabApp;
+use App\Models\IntegrationToken;
 use App\Models\S3Storage;
 use App\Models\Server;
 use App\Models\StandaloneDocker;
@@ -2428,6 +2429,11 @@ class ApplicationDeploymentJob implements ShouldBeEncrypted, ShouldQueue
             // Registers the secrets of all fetched sources, so the values of earlier sources stay redacted.
             $this->application_deployment_queue->redactRemoteSecrets($this->remote_secrets_cache);
             $this->application_deployment_queue->addLogEntry('Fetched '.count($secrets)." secrets from {$description}.");
+            // A Resync server token lasts at most 30 days: every deployment says how long it has left.
+            if (($notice = $link->integrationToken->expiryNotice()) !== null) {
+                $daysLeft = $link->integrationToken->expiresInDays();
+                $this->application_deployment_queue->addLogEntry($notice, $daysLeft !== null && $daysLeft <= IntegrationToken::EXPIRY_WARNING_DAYS ? 'stderr' : 'stdout');
+            }
         }
 
         return $this->remote_secrets_cache ?? [];

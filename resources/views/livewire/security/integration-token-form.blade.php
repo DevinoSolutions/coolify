@@ -1,10 +1,11 @@
 <div class="w-full">
     <form class="application-settings-form flex w-full flex-col gap-4" wire:submit="addToken">
         <x-forms.listbox required id="provider" label="Provider" :live="true" :options="[
-            ['value' => 'cloudflare', 'label' => 'Cloudflare'],
+            ['value' => 'cloudflare', 'label' => 'Cloudflare', 'icon' => asset('svgs/cloudflared.svg')],
             ['value' => 'doppler', 'label' => 'Doppler'],
-            ['value' => 'infisical', 'label' => 'Infisical'],
+            ['value' => 'infisical', 'label' => 'Infisical', 'icon' => asset('svgs/infisical.png')],
             ['value' => 'vault', 'label' => 'HashiCorp Vault'],
+            ['value' => 'resync', 'label' => 'Resync', 'icon' => asset('svgs/resync.svg')],
         ]" />
 
         @if ($provider === 'infisical')
@@ -25,8 +26,12 @@
                 <x-forms.input required id="name" label="Token name"
                     placeholder="{{ $provider === 'cloudflare' ? 'Production DNS' : 'Production secrets' }}" />
                 <x-forms.input required type="password" id="token"
-                    label="{{ $provider === 'vault' ? 'Vault token' : 'API token' }}"
-                    placeholder="Paste the provider token" />
+                    label="{{ match ($provider) { 'vault' => 'Vault token', 'resync' => 'Server token', default => 'API token' } }}"
+                    placeholder="{{ $provider === 'resync' ? 'Paste the server token from Resync' : 'Paste the provider token' }}"
+                    {{-- Password managers must not offer to save a Resync server token as a login. --}}
+                    :data-bwignore="$provider === 'resync' ? 'true' : null"
+                    :data-1p-ignore="$provider === 'resync' ? 'true' : null"
+                    :data-lpignore="$provider === 'resync' ? 'true' : null" />
             </div>
         @endif
 
@@ -36,6 +41,19 @@
                     placeholder="https://vault.example.com:8200" />
                 <x-forms.input id="metadata.namespace" label="Namespace (optional)"
                     placeholder="admin/team-a" helper="Only for Vault Enterprise / HCP Vault." />
+                <x-forms.input type="number" min="1" max="300" id="metadata.timeout" label="Request timeout (optional)"
+                    placeholder="10" helper="Seconds to wait for each request. Increase it if your instance responds slowly." />
+            </div>
+        @endif
+
+        @if ($provider === 'resync')
+            <div class="grid gap-4 lg:grid-cols-2">
+                <x-forms.input required id="metadata.base_url" label="Engine URL"
+                    placeholder="{{ \App\Services\ResyncService::DEFAULT_ENGINE_URL }}"
+                    helper="The OpenBao URL that Resync shows with the token. Change it only for a self-hosted Resync." />
+                <x-forms.input required id="metadata.organization" label="Organisation id"
+                    placeholder="o-abc123"
+                    helper="The namespace that Resync shows with the token, o-&lt;id&gt;. The id alone works too." />
                 <x-forms.input type="number" min="1" max="300" id="metadata.timeout" label="Request timeout (optional)"
                     placeholder="10" helper="Seconds to wait for each request. Increase it if your instance responds slowly." />
             </div>
@@ -127,6 +145,21 @@
                     deployments fail when the token expires.</p>
                 <a href="https://portal.cloud.hashicorp.com?ref=coolify.io" target="_blank" rel="noopener noreferrer" class="button mt-2">
                     Open HCP Vault
+                    <x-external-link />
+                </a>
+            </div>
+        @elseif ($provider === 'resync')
+            <div class="rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-[11px] leading-5 text-neutral-600 dark:border-white/[0.08] dark:bg-white/[0.025] dark:text-fg-dim">
+                <div class="flex items-center gap-2 font-medium text-black dark:text-fg">
+                    <img src="{{ asset('svgs/resync.svg') }}" alt="" aria-hidden="true" class="size-5">
+                    Resync server token
+                </div>
+                <p>In Resync, open the environment, add a server under Servers with the public IP address of this
+                    Coolify instance (Coolify reads the secrets, not the servers it deploys to), and create a token.
+                    The token reads only that environment, or the one entry you chose, and lasts at most 30 days:
+                    create a new one in Resync before it expires.</p>
+                <a href="https://app.resyncsecrets.com?ref=coolify.io" target="_blank" rel="noopener noreferrer" class="button mt-2">
+                    Open Resync
                     <x-external-link />
                 </a>
             </div>

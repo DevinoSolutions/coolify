@@ -15949,7 +15949,8 @@
                                             "cloudflare",
                                             "doppler",
                                             "infisical",
-                                            "vault"
+                                            "vault",
+                                            "resync"
                                         ]
                                     },
                                     "name": {
@@ -15979,7 +15980,7 @@
                                         "type": "boolean"
                                     },
                                     "metadata": {
-                                        "description": "Secret managers only: base_url, client_id (Infisical), namespace (Vault), timeout.",
+                                        "description": "Secret managers only: base_url, client_id (Infisical), namespace (Vault), organization (Resync), timeout. Resync also reports reads and expires_at, which are set by Coolify and ignored here.",
                                         "type": "object"
                                     }
                                 },
@@ -16154,7 +16155,7 @@
                                         "type": "string"
                                     },
                                     "token": {
-                                        "description": "New secret. Required when base_url, client_id (Infisical), or namespace (Vault) changes.",
+                                        "description": "New secret. Required when base_url, client_id (Infisical), namespace (Vault), or organization (Resync) changes.",
                                         "type": "string"
                                     },
                                     "capabilities": {
@@ -16177,7 +16178,7 @@
                                         "type": "boolean"
                                     },
                                     "metadata": {
-                                        "description": "Secret managers only. Fields to change: base_url, client_id, namespace, timeout. An empty value removes a field.",
+                                        "description": "Secret managers only. Fields to change: base_url, client_id, namespace, organization, timeout. An empty value removes a field.",
                                         "type": "object"
                                     }
                                 },
@@ -20309,7 +20310,7 @@
                                         "type": "string"
                                     },
                                     "settings": {
-                                        "description": "Doppler service account: project, config. Infisical: project_id, environment, secret_path. Vault: mount, path.",
+                                        "description": "Doppler service account: project, config. Infisical: project_id, environment, secret_path. Vault: mount, path. Resync: project, environment, entry.",
                                         "type": "object"
                                     }
                                 },
@@ -31774,7 +31775,8 @@
                             "cloudflare",
                             "doppler",
                             "infisical",
-                            "vault"
+                            "vault",
+                            "resync"
                         ]
                     },
                     "capabilities": {
@@ -32080,11 +32082,12 @@
                             "doppler",
                             "infisical",
                             "vault",
+                            "resync",
                             null
                         ]
                     },
                     "settings": {
-                        "description": "Doppler: project, config. Infisical: project_id, environment, secret_path. Vault: mount, path.",
+                        "description": "Doppler: project, config. Infisical: project_id, environment, secret_path. Vault: mount, path. Resync: project, environment, entry.",
                         "type": [
                             "object",
                             "null"

@@ -2,22 +2,36 @@
 
 namespace App\Models;
 
+use App\Services\ResyncServerToken;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 
 class IntegrationToken extends BaseModel
 {
     use HasFactory;
 
-    public const SECRET_MANAGER_PROVIDERS = ['doppler', 'infisical', 'vault'];
+    public const SECRET_MANAGER_PROVIDERS = ['doppler', 'infisical', 'vault', 'resync'];
 
     public const PROVIDER_NAMES = [
         'cloudflare' => 'Cloudflare',
         'doppler' => 'Doppler',
         'infisical' => 'Infisical',
         'vault' => 'HashiCorp Vault',
+        'resync' => 'Resync',
     ];
+
+    /**
+     * Metadata keys the provider reports about the token (set by Coolify on save and refreshed on use), never typed
+     * by the user: Resync's `reads` (what the server token reads) and `expires_at` (ISO 8601).
+     */
+    public const REPORTED_METADATA = ['resync' => ['reads', 'expires_at']];
+
+    /** A Resync server token is flagged in the UI and in deployment logs from this many days before it expires. */
+    public const EXPIRY_WARNING_DAYS = 7;
 
     protected $fillable = [
         'team_id',
@@ -44,6 +58,70 @@ class IntegrationToken extends BaseModel
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
+    }
+
+    /**
+     * The metadata without the keys the provider reports, i.e. only what the user set.
+     *
+     * @param  array<string, mixed>  $metadata
+     * @return array<string, mixed>
+     */
+    public static function userMetadata(string $provider, array $metadata): array
+    {
+        return Arr::except($metadata, self::REPORTED_METADATA[$provider] ?? []);
+    }
+
+    /**
+     * Stores what the provider reported about the token, without touching the user's settings or `updated_at`.
+     *
+     * @param  array<string, mixed>  $reported
+     */
+    public function recordReportedMetadata(array $reported): void
+    {
+        $reported = Arr::only($reported, self::REPORTED_METADATA[$this->provider] ?? []);
+        $metadata = array_merge($this->metadata ?? [], $reported);
+        if ($reported === [] || $metadata == ($this->metadata ?? [])) {
+            return;
+        }
+        $this->metadata = $metadata;
+        $this->timestamps = false;
+        $this->saveQuietly();
+        $this->timestamps = true;
+    }
+
+    public function expiresAt(): ?CarbonImmutable
+    {
+        $expiresAt = data_get($this->metadata, 'expires_at');
+        try {
+            return is_string($expiresAt) && $expiresAt !== '' ? CarbonImmutable::parse($expiresAt)->utc() : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /** Whole days until the token expires (0 on its last day, negative once expired), or null when unknown. */
+    public function expiresInDays(): ?int
+    {
+        $expiresAt = $this->expiresAt();
+
+        return $expiresAt === null ? null : ResyncServerToken::daysUntil($expiresAt);
+    }
+
+    /** One line about the token's expiry for the token list and deployment logs, or null when it has none. */
+    public function expiryNotice(): ?string
+    {
+        $days = $this->expiresInDays();
+        if ($days === null) {
+            return null;
+        }
+        $date = $this->expiresAt()?->toDateString();
+        $name = self::PROVIDER_NAMES[$this->provider] ?? $this->provider;
+
+        return match (true) {
+            $days < 0 => "The {$name} token \"{$this->name}\" expired on {$date}. Paste a new one.",
+            $days === 0 => "The {$name} token \"{$this->name}\" expires today ({$date}). Paste a new one.",
+            default => "The {$name} token \"{$this->name}\" expires in {$days} ".Str::plural('day', $days)." ({$date}).",
+        };
     }
 
     public function secretManagerLinks(): HasMany
